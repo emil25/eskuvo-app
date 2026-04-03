@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user-specific information and their wedding configuration.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique identifier for the user." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "displayName": { "type": "string", "description": "The user's display name." },
+        "photoURL": { "type": "string", "format": "uri", "description": "The user's profile photo URL." },
+        "role": { "type": "string", "enum": ["couple", "vendor", "admin"], "description": "The user's role in the platform." },
+        "weddingConfig": { "$ref": "WeddingConfig" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "WeddingConfig": {
+      "title": "Wedding Configuration",
+      "description": "Details about the user's wedding plan.",
+      "type": "object",
+      "properties": {
+        "style": { "type": "string", "description": "The preferred wedding style." },
+        "location": { "type": "string", "description": "The planned location." },
+        "guestCount": { "type": "integer", "description": "Estimated number of guests." },
+        "date": { "type": "string", "format": "date", "description": "The wedding date." },
+        "budget": { "type": "integer", "description": "The total wedding budget." },
+        "theme": { "type": "string", "enum": ["modern", "vintage", "minimal", "boho", "classic"], "description": "The visual theme." }
+      }
+    },
+    "Guest": {
+      "title": "Guest",
+      "description": "A guest invited to the wedding.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "declined"] },
+        "plusOne": { "type": "boolean" },
+        "dietaryNotes": { "type": "string" }
+      },
+      "required": ["name", "status"]
+    },
+    "Todo": {
+      "title": "Todo",
+      "description": "A task in the wedding planning checklist.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "task": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "category": { "type": "string", "enum": ["venue", "catering", "attire", "decor", "other"] },
+        "dueDate": { "type": "string", "format": "date" }
+      },
+      "required": ["task", "completed", "category"]
+    },
+    "BudgetItem": {
+      "title": "Budget Item",
+      "description": "An expense item in the wedding budget.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "type": "string" },
+        "item": { "type": "string" },
+        "estimated": { "type": "number" },
+        "actual": { "type": "number" }
+      },
+      "required": ["category", "item", "estimated", "actual"]
+    },
+    "VendorInquiry": {
+      "title": "Vendor Inquiry",
+      "description": "A message sent from a couple to a vendor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "vendorId": { "type": "string" },
+        "vendorName": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageName": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["sent", "replied", "booked", "declined"] },
+        "date": { "type": "string", "format": "date-time" },
+        "coupleUid": { "type": "string" }
+      },
+      "required": ["vendorId", "message", "status", "coupleUid"]
+    },
+    "VendorProfile": {
+      "title": "Vendor Profile",
+      "description": "Detailed information about a wedding service provider.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["venue", "photography", "catering", "music", "decoration", "attire", "cake", "jewelry"] },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "priceRange": { "type": "string", "enum": ["€", "€€", "€€€", "€€€€"] },
+        "phone": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "website": { "type": "string", "format": "uri" },
+        "facebookUrl": { "type": "string", "format": "uri" },
+        "instagramUrl": { "type": "string", "format": "uri" },
+        "youtubeUrl": { "type": "string", "format": "uri" },
+        "videoUrl": { "type": "string", "format": "uri" },
+        "images": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "status": { "type": "string", "enum": ["pending", "active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "description", "location", "priceRange", "phone", "email", "status"]
+    },
+    "RSVP": {
+      "title": "RSVP",
+      "description": "A response to a wedding invitation.",
+      "type": "object",
+      "properties": {
+        "weddingId": { "type": "string", "description": "The UID of the wedding owner." },
+        "name": { "type": "string", "description": "The guest's name." },
+        "email": { "type": "string", "format": "email", "description": "The guest's email." },
+        "status": { "type": "string", "enum": ["confirmed", "declined"], "description": "Attendance status." },
+        "guests": { "type": "integer", "description": "Number of guests (including the responder)." },
+        "note": { "type": "string", "description": "Optional note or dietary requirements." },
+        "date": { "type": "string", "format": "date-time", "description": "ISO date string of the response." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Firestore server timestamp." }
+      },
+      "required": ["weddingId", "name", "email", "status", "guests", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profiles and their wedding settings."
+    },
+    "/users/{uid}/guests/{guestId}": {
+      "schema": "Guest",
+      "description": "Guest list for a specific user's wedding."
+    },
+    "/users/{uid}/todos/{todoId}": {
+      "schema": "Todo",
+      "description": "Checklist for a specific user's wedding."
+    },
+    "/users/{uid}/budget/{itemId}": {
+      "schema": "BudgetItem",
+      "description": "Budget tracking for a specific user's wedding."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "VendorInquiry",
+      "description": "Inquiries sent to vendors."
+    },
+    "/vendors/{vendorId}": {
+      "schema": "VendorProfile",
+      "description": "Public profiles of wedding vendors."
+    },
+    "/rsvps/{rsvpId}": {
+      "schema": "RSVP",
+      "description": "RSVPs received from public invitations."
+    }
+  }
+}
